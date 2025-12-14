@@ -3,9 +3,9 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>Material Selector - Advanced Knowledge System</title>
+  <title>Material Selector - Real-World Application Optimizer</title>
   <script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
-  <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossscript></script>
   <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
@@ -20,7 +20,10 @@
     .card-hover { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
     .card-hover:hover { transform: translateY(-8px); box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15); }
     
-    .toast { position: fixed; right: 2rem; bottom: 2rem; background: linear-gradient(135deg, #10b981 0%, #059669 100%); color: white; padding: 1rem 1.5rem; border-radius: 12px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2); z-index: 100; animation: slideIn 0.3s ease-out; }
+    .toast { position: fixed; right: 2rem; bottom: 2rem; padding: 1rem 1.5rem; border-radius: 12px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2); z-index: 100; animation: slideIn 0.3s ease-out; font-weight: 600; }
+    .toast.success { background: linear-gradient(135deg, #10b981 0%, #059669 100%); color: white; }
+    .toast.error { background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%); color: white; }
+    .toast.info { background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%); color: white; }
     @keyframes slideIn { from { transform: translateX(400px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
     
     .modal-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.6); display: flex; align-items: center; justify-content: center; z-index: 50; backdrop-filter: blur(4px); }
@@ -28,19 +31,37 @@
     @keyframes modalSlideUp { from { transform: translateY(50px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
     
     .navbar { background: linear-gradient(135deg, rgba(102, 126, 234, 0.95) 0%, rgba(118, 75, 162, 0.95) 100%); backdrop-filter: blur(10px); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1); }
-    .chip { background: linear-gradient(135deg, #e0e7ff 0%, #f3e8ff 100%); color: #5b21b6; padding: 0.35rem 0.85rem; border-radius: 50px; font-weight: 600; font-size: 0.8rem; }
     .score-bar { background: #e5e7eb; height: 10px; border-radius: 50px; overflow: hidden; position: relative; }
     .score-fill { background: linear-gradient(90deg, #ef4444, #f59e0b, #10b981); height: 100%; border-radius: 50px; }
     
     .input-field { background: #f3f4f6; border: 2px solid transparent; border-radius: 10px; padding: 0.75rem; transition: all 0.3s; font-size: 0.95rem; }
     .input-field:focus { outline: none; background: white; border-color: #667eea; box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1); }
+    .input-field.error { border-color: #ef4444; background: #fee2e2; }
     
-    .stat-card { background: linear-gradient(135deg, #667eea15 0%, #764ba215 100%); border-left: 4px solid #667eea; }
+    .stat-card { background: linear-gradient(135deg, #667eea15 0%, #764ba215 100%); border-left: 4px solid #667eea; padding: 1rem; border-radius: 12px; }
     .stat-card:nth-child(2) { border-left-color: #f59e0b; }
     .stat-card:nth-child(3) { border-left-color: #10b981; }
     
-    .skeleton { background: linear-gradient(90deg, #e5e7eb 25%, #f3f4f6 50%, #e5e7eb 75%); background-size: 200% 100%; animation: loading 1.5s infinite; }
-    @keyframes loading { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+    .component-card { background: linear-gradient(135deg, #f0f4ff 0%, #ffe0f0 100%); padding: 1rem; border-radius: 10px; margin: 0.5rem 0; border-left: 4px solid #667eea; }
+    .component-card.pi { border-left-color: #3b82f6; }
+    .component-card.cost { border-left-color: #f59e0b; }
+    .component-card.msi { border-left-color: #10b981; }
+    .component-card.temp { border-left-color: #ec4899; }
+    
+    .weight-indicator { font-weight: 700; font-size: 1.125rem; min-width: 3rem; text-align: right; }
+    .breakdown-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1rem; margin: 1rem 0; }
+    
+    .grade-badge { display: inline-block; padding: 0.5rem 1rem; border-radius: 50px; font-weight: 600; font-size: 0.9rem; }
+    .grade-optimal { background: #dcfce7; color: #166534; }
+    .grade-highly { background: #dbeafe; color: #1e40af; }
+    .grade-suitable { background: #fed7aa; color: #92400e; }
+    .grade-marginal { background: #fee2e2; color: #991b1b; }
+    
+    .error-text { color: #dc2626; font-size: 0.875rem; margin-top: 0.25rem; }
+    .success-text { color: #16a34a; font-size: 0.875rem; margin-top: 0.25rem; }
+    
+    .suggestion-pill { background: #e0e7ff; color: #3730a3; padding: 0.5rem 1rem; border-radius: 50px; margin: 0.25rem; display: inline-block; cursor: pointer; font-size: 0.85rem; border: 1px solid #c7d2fe; transition: all 0.2s; }
+    .suggestion-pill:hover { background: #c7d2fe; transform: translateY(-2px); }
   </style>
 </head>
 <body>
@@ -49,99 +70,207 @@
   <script type="text/babel">
   const { useState, useEffect, useReducer, useMemo, useRef } = React;
 
-  const normalizePI = (pi, maxPI=1500) => Math.max(0, Math.min(100, (pi / maxPI) * 100));
-  const normalizeCost = (cost) => Math.max(0, Math.min(100, (10 - cost) / 9 * 100));
-  const normalizeMSI = (mach, rec) => {
-    const m = Math.max(0, Math.min(100, ((mach - 1) / 9) * 100));
-    const r = Math.max(0, Math.min(100, rec));
-    return Math.round((m + r) / 2);
+  // Real-world material database with realistic pricing
+  const materialsDatabase = [
+    { id: '1', name: 'AISI 4140 Steel', type: 'Metal', strength: 850, density: 7.85, cost: 4.50, corrosion: 'poor', max_temp: 500, machinability: 5, recyclability: 30, weldability: 6, hardness: 42, fatigue_strength: 450, description: 'Alloy steel for shafts & axles', applications: ['pump', 'shaft', 'gear', 'bearing', 'valve', 'connector'] },
+    { id: '2', name: '6061 Aluminum', type: 'Metal', strength: 310, density: 2.7, cost: 3.20, corrosion: 'good', max_temp: 200, machinability: 7, recyclability: 60, weldability: 7, hardness: 95, fatigue_strength: 160, description: 'Lightweight & corrosion resistant', applications: ['pump', 'housing', 'frame', 'bracket', 'connector', 'seal'] },
+    { id: '3', name: 'Titanium Grade 5', type: 'Metal', strength: 900, density: 4.5, cost: 15.00, corrosion: 'excellent', max_temp: 550, machinability: 4, recyclability: 50, weldability: 5, hardness: 348, fatigue_strength: 500, description: 'Aerospace-grade titanium alloy', applications: ['pump', 'valve', 'bearing', 'rotor', 'impeller'] },
+    { id: '4', name: 'Stainless Steel 316', type: 'Metal', strength: 580, density: 8.0, cost: 5.80, corrosion: 'excellent', max_temp: 600, machinability: 6, recyclability: 40, weldability: 7, hardness: 217, fatigue_strength: 310, description: 'Marine & chemical resistant', applications: ['pump', 'valve', 'impeller', 'rotor', 'seal', 'connector'] },
+    { id: '5', name: 'Inconel 718', type: 'Metal', strength: 1275, density: 8.19, cost: 22.50, corrosion: 'excellent', max_temp: 650, machinability: 2, recyclability: 45, weldability: 6, hardness: 440, fatigue_strength: 680, description: 'High-temperature nickel superalloy', applications: ['pump', 'valve', 'turbine', 'rotor', 'bearing'] },
+    { id: '6', name: 'Magnesium AZ91D', type: 'Metal', strength: 230, density: 1.81, cost: 3.75, corrosion: 'fair', max_temp: 150, machinability: 8, recyclability: 55, weldability: 4, hardness: 75, fatigue_strength: 120, description: 'Lightest structural metal', applications: ['housing', 'frame', 'bracket', 'connector'] },
+    { id: '7', name: 'Copper C11000', type: 'Metal', strength: 200, density: 8.96, cost: 6.50, corrosion: 'good', max_temp: 200, machinability: 9, recyclability: 90, weldability: 8, hardness: 40, fatigue_strength: 90, description: 'Excellent electrical & thermal conductor', applications: ['connector', 'seal', 'gasket', 'bearing'] },
+    { id: '8', name: 'Nickel 200', type: 'Metal', strength: 380, density: 8.89, cost: 12.00, corrosion: 'excellent', max_temp: 600, machinability: 3, recyclability: 70, weldability: 7, hardness: 120, fatigue_strength: 180, description: 'Pure nickel, excellent corrosion', applications: ['pump', 'valve', 'impeller'] },
+    { id: '9', name: 'Monel K500', type: 'Metal', strength: 1100, density: 8.47, cost: 14.00, corrosion: 'excellent', max_temp: 500, machinability: 3, recyclability: 60, weldability: 6, hardness: 380, fatigue_strength: 600, description: 'Nickel-copper for seawater', applications: ['pump', 'valve', 'impeller', 'bearing'] },
+    { id: '10', name: 'Cast Iron Gray', type: 'Metal', strength: 200, density: 7.2, cost: 1.50, corrosion: 'fair', max_temp: 300, machinability: 8, recyclability: 85, weldability: 3, hardness: 180, fatigue_strength: 80, description: 'Cost-effective, brittle, damping', applications: ['pump', 'housing', 'frame', 'valve'] },
+    { id: '11', name: 'Polypropylene (PP)', type: 'Polymer', strength: 40, density: 0.9, cost: 0.80, corrosion: 'excellent', max_temp: 100, machinability: 9, recyclability: 70, weldability: 8, hardness: 25, fatigue_strength: 15, description: 'Low-cost, chemical resistant', applications: ['housing', 'seal', 'gasket', 'valve'] },
+    { id: '12', name: 'HDPE', type: 'Polymer', strength: 25, density: 0.95, cost: 0.75, corrosion: 'excellent', max_temp: 80, machinability: 8, recyclability: 80, weldability: 8, hardness: 20, fatigue_strength: 12, description: 'Flexible outdoor piping', applications: ['housing', 'seal', 'gasket'] },
+    { id: '13', name: 'PET', type: 'Polymer', strength: 55, density: 1.38, cost: 1.20, corrosion: 'excellent', max_temp: 70, machinability: 7, recyclability: 75, weldability: 6, hardness: 35, fatigue_strength: 20, description: 'Beverage bottles, containers', applications: ['housing', 'seal'] },
+    { id: '14', name: 'Nylon 6', type: 'Polymer', strength: 80, density: 1.14, cost: 1.80, corrosion: 'excellent', max_temp: 150, machinability: 8, recyclability: 60, weldability: 5, hardness: 40, fatigue_strength: 30, description: 'Engineering plastic, low friction', applications: ['bearing', 'seal', 'gasket', 'bracket'] },
+    { id: '15', name: 'PTFE (Teflon)', type: 'Polymer', strength: 20, density: 2.15, cost: 8.50, corrosion: 'excellent', max_temp: 260, machinability: 4, recyclability: 30, weldability: 1, hardness: 15, fatigue_strength: 8, description: 'Non-stick, extreme chemistry', applications: ['seal', 'gasket', 'bearing'] },
+    { id: '21', name: 'Carbon Fiber Composite', type: 'Composite', strength: 1200, density: 1.5, cost: 18.00, corrosion: 'excellent', max_temp: 350, machinability: 3, recyclability: 10, weldability: 2, hardness: 200, fatigue_strength: 800, description: 'High strength-to-weight', applications: ['rotor', 'impeller', 'bracket'] },
+    { id: '22', name: 'Glass Fiber Reinforced Plastic', type: 'Composite', strength: 400, density: 1.9, cost: 2.50, corrosion: 'excellent', max_temp: 200, machinability: 4, recyclability: 20, weldability: 3, hardness: 80, fatigue_strength: 200, description: 'Cost-effective insulation', applications: ['housing', 'frame', 'bracket'] },
+    { id: '23', name: 'Aramid Fiber (Kevlar)', type: 'Composite', strength: 1400, density: 1.45, cost: 20.00, corrosion: 'excellent', max_temp: 400, machinability: 2, recyclability: 15, weldability: 1, hardness: 220, fatigue_strength: 900, description: 'Ballistic, aerospace', applications: ['rotor', 'impeller'] },
+    { id: '28', name: 'Alumina (Al2O3)', type: 'Ceramic', strength: 400, density: 3.95, cost: 5.00, corrosion: 'excellent', max_temp: 1800, machinability: 1, recyclability: 5, weldability: 1, hardness: 1800, fatigue_strength: 200, description: 'High hardness, wear', applications: ['bearing', 'seal'] },
+    { id: '29', name: 'Silicon Carbide (SiC)', type: 'Ceramic', strength: 550, density: 3.1, cost: 7.50, corrosion: 'excellent', max_temp: 2000, machinability: 1, recyclability: 3, weldability: 1, hardness: 2200, fatigue_strength: 300, description: 'Extreme hardness, thermal', applications: ['bearing', 'seal'] },
+    { id: '35', name: 'Hastelloy C276', type: 'Metal', strength: 690, density: 8.89, cost: 16.00, corrosion: 'excellent', max_temp: 700, machinability: 2, recyclability: 50, weldability: 7, hardness: 280, fatigue_strength: 400, description: 'Extreme corrosion', applications: ['pump', 'valve', 'impeller'] },
+  ];
+
+  // Application requirements profiles
+  const applicationProfiles = {
+    'pump': { minStrength: 250, maxTemp: 200, priority: ['corrosion', 'machinability', 'weldability'], description: 'Hydraulic/Centrifugal Pump' },
+    'valve': { minStrength: 300, maxTemp: 300, priority: ['corrosion', 'weldability', 'strength'], description: 'Control/Check Valve' },
+    'bearing': { minStrength: 200, maxTemp: 250, priority: ['hardness', 'machinability', 'recyclability'], description: 'Rolling/Sliding Bearing' },
+    'shaft': { minStrength: 400, maxTemp: 300, priority: ['fatigue_strength', 'machinability', 'strength'], description: 'Drive/Transmission Shaft' },
+    'gear': { minStrength: 600, maxTemp: 200, priority: ['hardness', 'fatigue_strength', 'weldability'], description: 'Spur/Helical Gear' },
+    'housing': { minStrength: 150, maxTemp: 200, priority: ['machinability', 'recyclability', 'corrosion'], description: 'Pump/Motor Housing' },
+    'impeller': { minStrength: 300, maxTemp: 250, priority: ['fatigue_strength', 'corrosion', 'machinability'], description: 'Pump/Fan Impeller' },
+    'rotor': { minStrength: 400, maxTemp: 300, priority: ['fatigue_strength', 'strength', 'corrosion'], description: 'Motor/Turbine Rotor' },
+    'seal': { minStrength: 50, maxTemp: 150, priority: ['corrosion', 'machinability', 'weldability'], description: 'Mechanical/Dynamic Seal' },
+    'gasket': { minStrength: 30, maxTemp: 200, priority: ['corrosion', 'machinability', 'density'], description: 'Sealing Gasket' },
+    'connector': { minStrength: 100, maxTemp: 150, priority: ['corrosion', 'machinability', 'weldability'], description: 'Threaded/Flanged Connector' },
+    'bracket': { minStrength: 100, maxTemp: 150, priority: ['machinability', 'density', 'weldability'], description: 'Support/Mount Bracket' },
+    'frame': { minStrength: 150, maxTemp: 200, priority: ['density', 'machinability', 'cost'], description: 'Structural Frame' },
+    'turbine': { minStrength: 800, maxTemp: 600, priority: ['fatigue_strength', 'strength', 'corrosion'], description: 'Gas/Steam Turbine' },
   };
 
-  function computeFinalScore(mat, weights) {
+  // Scoring functions
+  const normalizePI = (pi, maxPI = 1500) => Math.max(0, Math.min(100, (pi / maxPI) * 100));
+  const normalizeCost = (cost, maxCost = 25) => Math.max(0, Math.min(100, ((maxCost - cost) / maxCost) * 100));
+  const normalizeMSI = (machinability, recyclability) => {
+    const machNorm = Math.max(0, Math.min(100, ((machinability - 1) / 9) * 100));
+    const recyclNorm = Math.max(0, Math.min(100, recyclability));
+    return Math.round((machNorm + recyclNorm) / 2);
+  };
+  const normalizeTemp = (matMaxTemp, reqMaxTemp) => {
+    if (matMaxTemp >= reqMaxTemp) return 100;
+    return Math.max(0, (matMaxTemp / reqMaxTemp) * 100);
+  };
+
+  function computeFinalScore(mat, weights, appProfile = null) {
     const pi = (mat.density && mat.density > 0) ? (mat.strength / mat.density) : 0;
     const PI_N = normalizePI(pi);
     const COST_N = normalizeCost(mat.cost);
     const MSI_N = normalizeMSI(mat.machinability, mat.recyclability);
-    const wPI = weights.wPI, wCost = weights.wCost, wMSI = weights.wMSI;
-    const denom = (wPI + wCost + wMSI) || 1;
-    const score = (wPI * PI_N + wCost * COST_N + wMSI * MSI_N) / denom;
-    return { performanceIndex: +(pi.toFixed(1)), finalScore: Math.round(score), PI_N, COST_N, MSI_N };
+    
+    let TEMP_N = 100;
+    if (appProfile) {
+      TEMP_N = normalizeTemp(mat.max_temp, appProfile.maxTemp);
+    }
+    
+    const wPI = weights.wPI;
+    const wCost = weights.wCost;
+    const wMSI = weights.wMSI;
+    const wTemp = weights.wTemp || 0;
+    const totalWeight = (wPI + wCost + wMSI + wTemp) || 1;
+    
+    const score = (wPI * PI_N + wCost * COST_N + wMSI * MSI_N + wTemp * TEMP_N) / totalWeight;
+    
+    return {
+      performanceIndex: +(pi.toFixed(2)),
+      PI_N: Math.round(PI_N),
+      COST_N: Math.round(COST_N),
+      MSI_N,
+      TEMP_N: Math.round(TEMP_N),
+      finalScore: Math.round(score)
+    };
   }
 
-  function generateBaseKB(size = 80) {
-    const base = [
-      { id: '1', name: 'AISI 4140 Steel', type: 'Metal', strength: 850, density: 7.85, cost: 6, corrosion: 'poor', max_temp: 500, machinability: 5, recyclability: 30, description: 'Alloy steel for shafts & axles' },
-      { id: '2', name: '6061 Aluminum', type: 'Metal', strength: 310, density: 2.7, cost: 4, corrosion: 'good', max_temp: 200, machinability: 7, recyclability: 60, description: 'Lightweight & corrosion resistant' },
-      { id: '3', name: 'Polypropylene (PP)', type: 'Polymer', strength: 40, density: 0.9, cost: 1, corrosion: 'excellent', max_temp: 100, machinability: 9, recyclability: 70, description: 'Low-cost, chemical resistant' },
-      { id: '4', name: 'Carbon Fiber', type: 'Composite', strength: 1200, density: 1.5, cost: 10, corrosion: 'excellent', max_temp: 350, machinability: 3, recyclability: 10, description: 'High strength-to-weight ratio' },
-      { id: '5', name: 'Titanium Alloy', type: 'Metal', strength: 900, density: 4.5, cost: 9, corrosion: 'excellent', max_temp: 550, machinability: 4, recyclability: 50, description: 'Aerospace-grade performance' },
-      { id: '6', name: 'HDPE', type: 'Polymer', strength: 25, density: 0.95, cost: 1, corrosion: 'excellent', max_temp: 80, machinability: 8, recyclability: 80, description: 'Flexible outdoor piping' },
-      { id: '7', name: 'Stainless Steel 316', type: 'Metal', strength: 580, density: 8.0, cost: 7, corrosion: 'excellent', max_temp: 600, machinability: 6, recyclability: 40, description: 'Marine & chemical resistant' }
-    ];
-    
-    let id = 8;
-    const types = ['Metal', 'Polymer', 'Composite', 'Ceramic'];
-    const corrosionOpts = ['poor', 'fair', 'good', 'excellent'];
-    
-    while (base.length < size) {
-      const t = types[Math.floor(Math.random() * types.length)];
-      base.push({
-        id: String(id),
-        name: `Material ${id}`,
-        type: t,
-        strength: Math.random() * 1000,
-        density: Math.random() * 10,
-        cost: Math.random() * 10,
-        corrosion: corrosionOpts[Math.floor(Math.random() * corrosionOpts.length)],
-        max_temp: Math.random() * 600,
-        machinability: Math.floor(Math.random() * 10),
-        recyclability: Math.floor(Math.random() * 100),
-        description: `${t} material with mixed properties`
-      });
-      id++;
+  const validateInputs = (strength, cost, maxTemp) => {
+    const errors = {};
+    if (strength === undefined || strength === '' || isNaN(strength) || strength <= 0) {
+      errors.strength = 'Strength must be > 0 MPa';
     }
-    return base;
-  }
+    if (cost === undefined || cost === '' || isNaN(cost) || cost < 0 || cost > 30) {
+      errors.cost = 'Cost must be $0-30';
+    }
+    if (maxTemp === undefined || maxTemp === '' || isNaN(maxTemp) || maxTemp <= 0) {
+      errors.maxTemp = 'Max Temp must be > 0°C';
+    }
+    return errors;
+  };
 
   const initialState = {
     materials: [],
     isReady: false,
-    loading: false,
-    error: null,
-    constraints: { minStrength: 300, maxCost: 6, environment: 'mild', maxTemp: null, types: [] },
-    weights: { wPI: 50, wCost: 30, wMSI: 20 }
+    constraints: { minStrength: 300, maxCost: 10, minMaxTemp: 200 },
+    weights: { wPI: 40, wCost: 25, wMSI: 20, wTemp: 15 },
+    inputErrors: {},
+    selectedApplication: null
   };
 
   function reducer(state, action) {
     switch (action.type) {
       case 'SET_MATERIALS': return { ...state, materials: action.payload, isReady: true };
-      case 'SET_CONSTRAINTS': return { ...state, constraints: { ...state.constraints, ...action.payload } };
+      case 'SET_CONSTRAINTS': return { ...state, constraints: { ...state.constraints, ...action.payload }, inputErrors: {} };
       case 'SET_WEIGHTS': return { ...state, weights: { ...state.weights, ...action.payload } };
-      case 'SET_ERROR': return { ...state, error: action.payload };
+      case 'SET_ERRORS': return { ...state, inputErrors: action.payload };
+      case 'SET_APPLICATION': return { ...state, selectedApplication: action.payload };
       default: return state;
     }
   }
 
+  function Toast({ message, type }) {
+    return <div className={`toast ${type}`}>{message}</div>;
+  }
+
+  function FormulaModal({ onClose }) {
+    return (
+      <div className="modal-backdrop" onClick={onClose}>
+        <div className="modal-content p-8 max-w-5xl w-full mx-4 max-h-[95vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
+          <div className="flex justify-between items-center mb-6 pb-4 border-b-2 border-gray-200">
+            <h2 className="text-3xl font-bold gradient-text">Weighted Optimization Formula</h2>
+            <button onClick={onClose} className="text-3xl text-gray-400 hover:text-gray-600">&times;</button>
+          </div>
+
+          <div className="space-y-6">
+            <div style={{ fontSize: '1rem', textAlign: 'center', padding: '1rem', backgroundColor: '#f5f5f5', borderRadius: '8px', fontFamily: 'Courier New', border: '2px solid #667eea' }}>
+              Score = (W<sub>PI</sub>×PI<sub>Norm</sub> + W<sub>Cost</sub>×Cost<sub>Norm</sub> + W<sub>MSI</sub>×MSI<sub>Norm</sub> + W<sub>Temp</sub>×Temp<sub>Norm</sub>) / (W<sub>PI</sub> + W<sub>Cost</sub> + W<sub>MSI</sub> + W<sub>Temp</sub>)
+            </div>
+
+            <div>
+              <h3 className="text-xl font-bold text-gray-900 mb-4">📊 Components</h3>
+              
+              <div className="component-card pi">
+                <h4 className="font-bold text-lg text-blue-900 mb-2">⚡ Performance Index (PI)</h4>
+                <p className="text-sm text-gray-700"><strong>PI = Strength / Density</strong> → Strength-to-weight ratio</p>
+              </div>
+
+              <div className="component-card cost">
+                <h4 className="font-bold text-lg text-amber-900 mb-2">💰 Cost Factor</h4>
+                <p className="text-sm text-gray-700"><strong>Real-world pricing ($0-30/kg)</strong> → Lower cost = higher score</p>
+              </div>
+
+              <div className="component-card msi">
+                <h4 className="font-bold text-lg text-green-900 mb-2">♻️ Manufacturability/Sustainability</h4>
+                <p className="text-sm text-gray-700"><strong>(Machinability + Recyclability) / 2</strong> → Fabrication ease & environmental impact</p>
+              </div>
+
+              <div className="component-card temp">
+                <h4 className="font-bold text-lg text-pink-900 mb-2">🌡️ Temperature Suitability</h4>
+                <p className="text-sm text-gray-700"><strong>Material Max Temp ≥ Application Requirement</strong> → Thermal compatibility</p>
+              </div>
+            </div>
+
+            <div className="bg-blue-50 p-4 rounded-lg border border-blue-200">
+              <h4 className="font-bold text-blue-900 mb-2">🎯 Real-World Applications</h4>
+              <p className="text-sm text-gray-700 mb-2">Type any application (pump, valve, bearing, shaft, gear, etc.) to auto-configure constraints</p>
+              <div className="text-xs text-gray-600 mt-2 space-y-1">
+                <p>• Pump: 250+ MPa, 200°C max, emphasizes corrosion</p>
+                <p>• Valve: 300+ MPa, 300°C max, prioritizes sealing</p>
+                <p>• Bearing: 200+ MPa, 250°C max, requires hardness</p>
+                <p>• Shaft: 400+ MPa, 300°C max, fatigue-critical</p>
+              </div>
+            </div>
+          </div>
+
+          <button onClick={onClose} className="btn-primary w-full text-white font-bold py-3 rounded-lg mt-8">
+            Close
+          </button>
+        </div>
+      </div>
+    );
+  }
+
   function MaterialCard({ m, i, onSelect }) {
-    const grade = m.finalScore >= 85 ? 'Optimal' : m.finalScore >= 70 ? 'Highly Suitable' : m.finalScore >= 50 ? 'Suitable' : m.finalScore >= 30 ? 'Marginal' : 'Unsuitable';
-    const gradeColor = m.finalScore >= 85 ? 'text-green-600' : m.finalScore >= 70 ? 'text-blue-600' : m.finalScore >= 50 ? 'text-amber-600' : 'text-red-600';
+    const grade = m.finalScore >= 85 ? 'Optimal' : m.finalScore >= 70 ? 'Highly Suitable' : m.finalScore >= 50 ? 'Suitable' : 'Marginal';
+    const gradeClass = m.finalScore >= 85 ? 'grade-optimal' : m.finalScore >= 70 ? 'grade-highly' : m.finalScore >= 50 ? 'grade-suitable' : 'grade-marginal';
     const gradeIcon = m.finalScore >= 85 ? '★' : m.finalScore >= 70 ? '◆' : m.finalScore >= 50 ? '●' : '○';
 
     return (
-      <div onClick={() => onSelect(m)} className={`glass rounded-16px p-5 card-hover cursor-pointer border-l-4 ${i === 0 ? 'border-l-blue-500' : 'border-l-gray-300'}`}>
+      <div onClick={() => onSelect(m)} className="glass rounded-16px p-5 card-hover cursor-pointer border-l-4 border-l-blue-500">
         <div className="flex justify-between items-start mb-3">
           <div className="flex-1">
             <h3 className="font-bold text-lg text-gray-900">{m.name}</h3>
-            <p className="text-xs text-gray-500 mt-1">{m.type}</p>
+            <p className="text-xs text-gray-500 mt-1">{m.type} • ${m.cost.toFixed(2)}/kg</p>
           </div>
-          <span className={`text-2xl ${gradeColor}`}>{gradeIcon}</span>
+          <span className="text-2xl">{gradeIcon}</span>
         </div>
         
         <p className="text-sm text-gray-600 mb-4 line-clamp-2">{m.description}</p>
         
         <div className="space-y-3">
           <div className="flex items-center justify-between">
-            <span className={`chip ${gradeColor}`}>{grade}</span>
+            <span className={`grade-badge ${gradeClass}`}>{grade}</span>
             <div className="text-right">
               <p className="text-2xl font-bold text-gray-900">{m.finalScore}</p>
               <p className="text-xs text-gray-500">/100</p>
@@ -150,62 +279,116 @@
           <div className="score-bar">
             <div className="score-fill" style={{ width: m.finalScore + '%' }}></div>
           </div>
-          <div className="grid grid-cols-3 gap-2 text-center text-xs pt-2 border-t border-gray-200">
-            <div><span className="font-bold text-gray-900">{m.strength.toFixed(0)}</span><p className="text-gray-500">MPa</p></div>
-            <div><span className="font-bold text-gray-900">${m.cost.toFixed(1)}</span><p className="text-gray-500">Cost</p></div>
-            <div><span className="font-bold text-gray-900">{m.machinability}</span><p className="text-gray-500">/10</p></div>
+          
+          <div className="grid grid-cols-2 gap-2 text-center text-xs pt-2 border-t border-gray-200 bg-gray-50 p-2 rounded">
+            <div><span className="font-bold text-blue-600">{m.PI_N}</span><p className="text-gray-500">PI%</p></div>
+            <div><span className="font-bold text-amber-600">{m.COST_N}</span><p className="text-gray-500">Cost%</p></div>
+            <div><span className="font-bold text-green-600">{m.MSI_N}</span><p className="text-gray-500">MSI%</p></div>
+            <div><span className="font-bold text-pink-600">{m.TEMP_N}</span><p className="text-gray-500">Temp%</p></div>
           </div>
         </div>
       </div>
     );
   }
 
-  function DetailModal({ material, onClose }) {
+  function DetailModal({ material, weights, onClose }) {
     if (!material) return null;
+    const totalWeight = weights.wPI + weights.wCost + weights.wMSI + weights.wTemp;
+    const grade = material.finalScore >= 85 ? 'Optimal' : material.finalScore >= 70 ? 'Highly Suitable' : material.finalScore >= 50 ? 'Suitable' : 'Marginal';
+    const gradeClass = material.finalScore >= 85 ? 'grade-optimal' : material.finalScore >= 70 ? 'grade-highly' : material.finalScore >= 50 ? 'grade-suitable' : 'grade-marginal';
 
     return (
       <div className="modal-backdrop" onClick={onClose}>
-        <div className="modal-content p-8 max-w-3xl w-full mx-4 max-h-[90vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
-          <div className="flex justify-between items-center mb-6 pb-4 border-b-2 border-gray-100">
+        <div className="modal-content p-8 max-w-5xl w-full mx-4 max-h-[90vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
+          <div className="flex justify-between items-center mb-6 pb-4 border-b-2 border-gray-200">
             <div>
               <h2 className="text-3xl font-bold text-gray-900">{material.name}</h2>
-              <p className="text-sm text-gray-500 mt-1">{material.type} • {material.description}</p>
+              <p className="text-sm text-gray-500 mt-1">{material.type} • ${material.cost.toFixed(2)}/kg</p>
             </div>
-            <button onClick={onClose} className="text-3xl text-gray-400 hover:text-gray-600 transition">&times;</button>
+            <button onClick={onClose} className="text-3xl text-gray-400 hover:text-gray-600">&times;</button>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
-            <div className="stat-card p-4 rounded-12px">
-              <p className="text-sm text-gray-600 mb-1">Performance Index</p>
-              <p className="text-3xl font-bold text-gray-900">{material.performanceIndex}</p>
-              <p className="text-xs text-gray-500 mt-1">Strength-to-weight ratio</p>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+            <div className="stat-card">
+              <p className="text-sm text-gray-600 mb-2">Final Score</p>
+              <p className="text-4xl font-bold gradient-text">{material.finalScore}</p>
+              <div className="score-bar mt-3"><div className="score-fill" style={{ width: material.finalScore + '%' }}></div></div>
+              <span className={`grade-badge ${gradeClass} mt-3 inline-block`}>{grade}</span>
             </div>
-            <div className="stat-card p-4 rounded-12px">
-              <p className="text-sm text-gray-600 mb-1">Final Score</p>
-              <p className="text-3xl font-bold text-gray-900">{material.finalScore}<span className="text-lg text-gray-500">/100</span></p>
-              <div className="score-bar mt-2"><div className="score-fill" style={{ width: material.finalScore + '%' }}></div></div>
+
+            <div className="stat-card">
+              <p className="text-sm text-gray-600 mb-2">Performance Index</p>
+              <p className="text-3xl font-bold text-blue-600">{material.performanceIndex}</p>
+              <p className="text-xs text-gray-600 mt-2">Strength/Density: {material.strength}MPa / {material.density}g/cm³</p>
             </div>
           </div>
 
-          <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-            {[
-              { label: 'Strength', value: material.strength.toFixed(1), unit: 'MPa' },
-              { label: 'Density', value: material.density.toFixed(2), unit: 'g/cm³' },
-              { label: 'Cost', value: '$' + material.cost.toFixed(1), unit: '' },
-              { label: 'Machinability', value: material.machinability, unit: '/10' },
-              { label: 'Recyclability', value: material.recyclability, unit: '%' },
-              { label: 'Max Temp', value: material.max_temp.toFixed(0), unit: '°C' }
-            ].map((item, idx) => (
-              <div key={idx} className="bg-gray-50 p-4 rounded-12px">
-                <p className="text-xs text-gray-500 mb-2">{item.label}</p>
-                <p className="text-xl font-bold text-gray-900">{item.value}<span className="text-sm text-gray-500"> {item.unit}</span></p>
+          <div className="mb-8">
+            <h3 className="text-xl font-bold text-gray-900 mb-4">📊 Score Components</h3>
+            <div className="breakdown-grid">
+              <div className="bg-blue-50 p-4 rounded-lg border border-blue-300">
+                <p className="text-sm text-blue-900 font-semibold">PI</p>
+                <p className="text-3xl font-bold text-blue-600 mt-2">{material.PI_N}%</p>
+                <p className="text-xs text-gray-600 mt-2">Weight: {weights.wPI}%</p>
               </div>
-            ))}
+
+              <div className="bg-amber-50 p-4 rounded-lg border border-amber-300">
+                <p className="text-sm text-amber-900 font-semibold">Cost</p>
+                <p className="text-3xl font-bold text-amber-600 mt-2">{material.COST_N}%</p>
+                <p className="text-xs text-gray-600 mt-2">Weight: {weights.wCost}%</p>
+              </div>
+
+              <div className="bg-green-50 p-4 rounded-lg border border-green-300">
+                <p className="text-sm text-green-900 font-semibold">Manufacturability</p>
+                <p className="text-3xl font-bold text-green-600 mt-2">{material.MSI_N}%</p>
+                <p className="text-xs text-gray-600 mt-2">Weight: {weights.wMSI}%</p>
+              </div>
+
+              <div className="bg-pink-50 p-4 rounded-lg border border-pink-300">
+                <p className="text-sm text-pink-900 font-semibold">Temperature</p>
+                <p className="text-3xl font-bold text-pink-600 mt-2">{material.TEMP_N}%</p>
+                <p className="text-xs text-gray-600 mt-2">Weight: {weights.wTemp}%</p>
+              </div>
+            </div>
           </div>
 
-          <div className="mt-6 p-4 bg-blue-50 rounded-12px border border-blue-200">
-            <p className="text-sm text-gray-700"><strong>Corrosion Resistance:</strong> <span className="capitalize">{material.corrosion}</span></p>
+          <div className="mb-8">
+            <h3 className="text-xl font-bold text-gray-900 mb-4">🔧 Properties</h3>
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+              {[
+                { label: 'Strength', value: material.strength, unit: 'MPa' },
+                { label: 'Density', value: material.density.toFixed(2), unit: 'g/cm³' },
+                { label: 'Cost', value: '$' + material.cost.toFixed(2), unit: '/kg' },
+                { label: 'Max Temp', value: material.max_temp, unit: '°C' },
+                { label: 'Hardness', value: material.hardness, unit: 'HV' },
+                { label: 'Machinability', value: material.machinability, unit: '/10' },
+                { label: 'Recyclability', value: material.recyclability, unit: '%' },
+                { label: 'Fatigue', value: material.fatigue_strength, unit: 'MPa' }
+              ].map((item, idx) => (
+                <div key={idx} className="bg-gray-50 p-4 rounded-lg border border-gray-200">
+                  <p className="text-xs text-gray-500 mb-2">{item.label}</p>
+                  <p className="text-lg font-bold text-gray-900">{item.value}<span className="text-sm text-gray-500"> {item.unit}</span></p>
+                </div>
+              ))}
+            </div>
           </div>
+
+          {material.applications && material.applications.length > 0 && (
+            <div className="mb-8">
+              <h3 className="text-xl font-bold text-gray-900 mb-3">✓ Suitable For</h3>
+              <div className="flex flex-wrap gap-2">
+                {material.applications.map((app, idx) => (
+                  <span key={idx} className="bg-blue-100 text-blue-900 px-3 py-1 rounded-full text-sm font-medium">
+                    {app.charAt(0).toUpperCase() + app.slice(1)}
+                  </span>
+                ))}
+              </div>
+            </div>
+          )}
+
+          <button onClick={onClose} className="btn-primary w-full text-white font-bold py-3 rounded-lg">
+            Close
+          </button>
         </div>
       </div>
     );
@@ -213,37 +396,78 @@
 
   function App() {
     const [state, dispatch] = useReducer(reducer, initialState);
-    const [toast, setToast] = useState(null);
     const [selectedMaterial, setSelectedMaterial] = useState(null);
+    const [showFormula, setShowFormula] = useState(false);
     const [showAdvanced, setShowAdvanced] = useState(false);
+    const [toast, setToast] = useState(null);
+    const [tempConstraints, setTempConstraints] = useState(state.constraints);
+    const [appSearch, setAppSearch] = useState('');
+    const [suggestions, setSuggestions] = useState([]);
     const chartRef = useRef(null);
     const chartInstance = useRef(null);
 
     useEffect(() => {
-      const kb = generateBaseKB(80);
-      const scored = kb.map(m => ({ ...m, ...computeFinalScore(m, initialState.weights) }));
+      const scored = materialsDatabase.map(m => ({ ...m, ...computeFinalScore(m, initialState.weights) }));
       dispatch({ type: 'SET_MATERIALS', payload: scored });
     }, []);
 
+    useEffect(() => {
+      if (appSearch.trim().length > 0) {
+        const matches = Object.keys(applicationProfiles).filter(app => 
+          app.toLowerCase().includes(appSearch.toLowerCase())
+        );
+        setSuggestions(matches);
+      } else {
+        setSuggestions([]);
+      }
+    }, [appSearch]);
+
+    function selectApplication(appKey) {
+      const profile = applicationProfiles[appKey];
+      dispatch({ type: 'SET_APPLICATION', payload: appKey });
+      setTempConstraints({
+        minStrength: profile.minStrength,
+        maxCost: state.constraints.maxCost,
+        minMaxTemp: profile.maxTemp
+      });
+      setAppSearch(appKey);
+      setSuggestions([]);
+      setToast({ message: `✓ ${profile.description} profile loaded`, type: 'success' });
+      setTimeout(() => setToast(null), 2000);
+    }
+
     const enriched = useMemo(() => {
       const mats = state.materials || [];
-      const filtered = mats.filter(m => m.strength >= state.constraints.minStrength && m.cost <= state.constraints.maxCost);
-      return filtered.map(m => ({ ...m, ...computeFinalScore(m, state.weights) })).sort((a, b) => b.finalScore - a.finalScore);
-    }, [state.materials, state.constraints, state.weights]);
+      const filtered = mats.filter(m => 
+        m.strength >= tempConstraints.minStrength && 
+        m.cost <= tempConstraints.maxCost &&
+        m.max_temp >= tempConstraints.minMaxTemp
+      );
+      
+      const weights = state.selectedApplication ? 
+        { ...state.weights } : 
+        state.weights;
+      
+      return filtered.map(m => ({ 
+        ...m, 
+        ...computeFinalScore(m, weights, state.selectedApplication ? applicationProfiles[state.selectedApplication] : null) 
+      })).sort((a, b) => b.finalScore - a.finalScore);
+    }, [state.materials, state.constraints, state.weights, tempConstraints, state.selectedApplication]);
 
     useEffect(() => {
       if (chartRef.current && enriched.length > 0) {
         const ctx = chartRef.current.getContext('2d');
         if (chartInstance.current) chartInstance.current.destroy();
         
+        const topThree = enriched.slice(0, 3);
         chartInstance.current = new Chart(ctx, {
           type: 'bar',
           data: {
-            labels: enriched.slice(0, 10).map(m => m.name.substring(0, 15)),
+            labels: topThree.map(m => m.name),
             datasets: [{
-              label: 'Score',
-              data: enriched.slice(0, 10).map(m => m.finalScore),
-              backgroundColor: enriched.slice(0, 10).map(m => m.finalScore >= 85 ? '#10b981' : m.finalScore >= 70 ? '#3b82f6' : m.finalScore >= 50 ? '#f59e0b' : '#ef4444'),
+              label: 'Final Score',
+              data: topThree.map(m => m.finalScore),
+              backgroundColor: topThree.map(m => m.finalScore >= 85 ? '#10b981' : m.finalScore >= 70 ? '#3b82f6' : '#f59e0b'),
               borderRadius: 8,
               borderSkipped: false
             }]
@@ -251,7 +475,7 @@
           options: {
             indexAxis: 'y',
             responsive: true,
-            maintainAspectRatio: true,
+            maintainAspectRatio: false,
             plugins: { legend: { display: false } },
             scales: { x: { beginAtZero: true, max: 100, ticks: { color: '#6b7280' }, grid: { color: '#f3f4f6' } }, y: { ticks: { color: '#6b7280' }, grid: { display: false } } }
           }
@@ -259,27 +483,35 @@
       }
     }, [enriched]);
 
+    function handleConstraintChange(key, value) {
+      setTempConstraints(prev => ({ ...prev, [key]: value }));
+    }
+
+    function applyConstraints() {
+      const errors = validateInputs(tempConstraints.minStrength, tempConstraints.maxCost, tempConstraints.minMaxTemp);
+      if (Object.keys(errors).length > 0) {
+        dispatch({ type: 'SET_ERRORS', payload: errors });
+        return;
+      }
+      dispatch({ type: 'SET_CONSTRAINTS', payload: tempConstraints });
+      setToast({ message: '✓ Constraints applied', type: 'success' });
+      setTimeout(() => setToast(null), 2000);
+    }
+
     function exportCSV() {
-      const header = ['Rank', 'Name', 'Type', 'Strength', 'Density', 'Cost', 'Score'];
+      const header = ['Rank', 'Name', 'Type', 'Strength (MPa)', 'Max Temp (°C)', 'Cost ($/kg)', 'PI%', 'Cost%', 'MSI%', 'Temp%', 'Final Score'];
       const rows = [header];
-      enriched.slice(0, 20).forEach((m, idx) => rows.push([idx + 1, m.name, m.type, m.strength.toFixed(1), m.density.toFixed(2), m.cost.toFixed(1), m.finalScore]));
+      enriched.slice(0, 50).forEach((m, idx) => rows.push([idx + 1, m.name, m.type, m.strength, m.max_temp, m.cost.toFixed(2), m.PI_N, m.COST_N, m.MSI_N, m.TEMP_N, m.finalScore]));
       const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
       const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = 'material_ranking_' + new Date().toISOString().slice(0, 10) + '.csv';
+      a.download = 'materials_' + new Date().toISOString().slice(0, 10) + '.csv';
       document.body.appendChild(a);
       a.click();
       a.remove();
-      setToast('✓ CSV exported successfully');
-      setTimeout(() => setToast(null), 3000);
-    }
-
-    function resetFilters() {
-      dispatch({ type: 'SET_CONSTRAINTS', payload: { minStrength: 300, maxCost: 6 } });
-      dispatch({ type: 'SET_WEIGHTS', payload: { wPI: 50, wCost: 30, wMSI: 20 } });
-      setToast('✓ Filters reset');
+      setToast({ message: '✓ CSV exported', type: 'success' });
       setTimeout(() => setToast(null), 2000);
     }
 
@@ -290,107 +522,177 @@
             <div className="flex justify-between items-center">
               <div>
                 <h1 className="text-3xl font-bold text-white">Material Selector</h1>
-                <p className="text-blue-100 text-sm mt-1">Advanced Knowledge-Based System</p>
+                <p className="text-blue-100 text-sm mt-1">Real-World Optimization • Cost & Temperature-Aware</p>
               </div>
               <div className="text-right text-white">
                 <p className="text-3xl font-bold">{enriched.length}</p>
-                <p className="text-blue-100 text-sm">Matches Found</p>
+                <p className="text-blue-100 text-sm">Matches</p>
               </div>
             </div>
           </div>
         </div>
 
         <div className="max-w-7xl mx-auto px-6 py-8">
+          {/* Application Finder */}
+          <div className="glass rounded-16px p-6 mb-8 card-hover">
+            <h3 className="font-bold text-gray-900 mb-4">🔍 Find Material For Application</h3>
+            <div className="relative mb-3">
+              <input 
+                type="text" 
+                placeholder="Type: pump, valve, bearing, shaft, gear, etc."
+                value={appSearch}
+                onChange={(e) => setAppSearch(e.target.value)}
+                className="input-field w-full"
+              />
+              {suggestions.length > 0 && (
+                <div className="absolute top-full left-0 right-0 bg-white border border-gray-200 rounded-lg mt-1 shadow-lg z-10">
+                  {suggestions.map((app) => (
+                    <button
+                      key={app}
+                      onClick={() => selectApplication(app)}
+                      className="block w-full text-left px-4 py-2 hover:bg-blue-50 border-b border-gray-100 last:border-b-0 font-medium text-sm text-gray-900"
+                    >
+                      {applicationProfiles[app].description} ({app})
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+            {state.selectedApplication && (
+              <div className="bg-blue-50 p-3 rounded-lg border border-blue-200 flex justify-between items-center">
+                <p className="text-sm text-blue-900 font-semibold">
+                  ✓ {applicationProfiles[state.selectedApplication].description} selected
+                </p>
+                <button 
+                  onClick={() => { dispatch({ type: 'SET_APPLICATION', payload: null }); setAppSearch(''); }}
+                  className="text-blue-600 hover:text-blue-900 font-bold"
+                >
+                  ✕
+                </button>
+              </div>
+            )}
+          </div>
+
+          {/* Control Panel */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
             <div className="glass rounded-16px p-6 card-hover">
-              <div className="flex items-center justify-between mb-4">
-                <h3 className="font-bold text-gray-900">Constraints</h3>
-                <span className="text-2xl">⚙️</span>
-              </div>
+              <h3 className="font-bold text-gray-900 mb-4">⚙️ Constraints</h3>
               <div className="space-y-4">
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">Min Strength (MPa)</label>
-                  <input type="number" value={state.constraints.minStrength} onChange={(e) => dispatch({ type: 'SET_CONSTRAINTS', payload: { minStrength: parseInt(e.target.value) } })} className="input-field w-full" />
+                  <input 
+                    type="number" 
+                    value={tempConstraints.minStrength} 
+                    onChange={(e) => handleConstraintChange('minStrength', parseInt(e.target.value) || 0)}
+                    className={`input-field w-full ${state.inputErrors.strength ? 'error' : ''}`}
+                  />
+                  {state.inputErrors.strength && <p className="error-text">{state.inputErrors.strength}</p>}
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">Max Cost ($)</label>
-                  <input type="number" step="0.5" value={state.constraints.maxCost} onChange={(e) => dispatch({ type: 'SET_CONSTRAINTS', payload: { maxCost: parseFloat(e.target.value) } })} className="input-field w-full" />
+                  <label className="block text-sm font-medium text-gray-700 mb-2">Max Cost ($/kg)</label>
+                  <input 
+                    type="number" 
+                    step="0.5" 
+                    value={tempConstraints.maxCost} 
+                    onChange={(e) => handleConstraintChange('maxCost', parseFloat(e.target.value) || 0)}
+                    className={`input-field w-full ${state.inputErrors.cost ? 'error' : ''}`}
+                  />
+                  {state.inputErrors.cost && <p className="error-text">{state.inputErrors.cost}</p>}
                 </div>
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">Min Temperature (°C)</label>
+                  <input 
+                    type="number" 
+                    value={tempConstraints.minMaxTemp} 
+                    onChange={(e) => handleConstraintChange('minMaxTemp', parseInt(e.target.value) || 0)}
+                    className={`input-field w-full ${state.inputErrors.maxTemp ? 'error' : ''}`}
+                  />
+                  {state.inputErrors.maxTemp && <p className="error-text">{state.inputErrors.maxTemp}</p>}
+                </div>
+                <button onClick={applyConstraints} className="btn-primary w-full text-white font-medium py-2 rounded-lg transition">
+                  Apply Constraints
+                </button>
               </div>
             </div>
 
             <div className="glass rounded-16px p-6 card-hover">
-              <div className="flex items-center justify-between mb-4">
-                <h3 className="font-bold text-gray-900">Scoring Weights</h3>
-                <span className="text-2xl">📊</span>
-              </div>
-              <div className="space-y-3">
-                <div>
-                  <div className="flex justify-between mb-2">
-                    <label className="text-sm font-medium text-gray-700">Performance</label>
-                    <span className="text-sm font-bold text-blue-600">{state.weights.wPI}%</span>
+              <h3 className="font-bold text-gray-900 mb-4">⚖️ Weights</h3>
+              <div className="space-y-4 text-sm">
+                {[
+                  { label: 'Performance', key: 'wPI', icon: '⚡' },
+                  { label: 'Cost', key: 'wCost', icon: '💰' },
+                  { label: 'Sustainability', key: 'wMSI', icon: '♻️' },
+                  { label: 'Temperature', key: 'wTemp', icon: '🌡️' }
+                ].map((item) => (
+                  <div key={item.key}>
+                    <div className="flex justify-between mb-1">
+                      <label className="font-medium text-gray-700">{item.icon} {item.label}</label>
+                      <span className="font-bold text-blue-600">{state.weights[item.key]}%</span>
+                    </div>
+                    <input 
+                      type="range" 
+                      min="0" 
+                      max="100" 
+                      value={state.weights[item.key]} 
+                      onChange={(e) => dispatch({ type: 'SET_WEIGHTS', payload: { [item.key]: parseInt(e.target.value) } })} 
+                      className="w-full h-2 bg-gray-300 rounded-full"
+                    />
                   </div>
-                  <input type="range" min="0" max="100" value={state.weights.wPI} onChange={(e) => dispatch({ type: 'SET_WEIGHTS', payload: { wPI: parseInt(e.target.value) } })} className="w-full h-2 bg-gradient-to-r from-blue-300 to-blue-600 rounded-full appearance-none cursor-pointer" style={{ accentColor: '#667eea' }} />
-                </div>
-                <div>
-                  <div className="flex justify-between mb-2">
-                    <label className="text-sm font-medium text-gray-700">Cost</label>
-                    <span className="text-sm font-bold text-amber-600">{state.weights.wCost}%</span>
-                  </div>
-                  <input type="range" min="0" max="100" value={state.weights.wCost} onChange={(e) => dispatch({ type: 'SET_WEIGHTS', payload: { wCost: parseInt(e.target.value) } })} className="w-full h-2 bg-gradient-to-r from-amber-300 to-amber-600 rounded-full appearance-none cursor-pointer" />
-                </div>
-                <div>
-                  <div className="flex justify-between mb-2">
-                    <label className="text-sm font-medium text-gray-700">Sustainability</label>
-                    <span className="text-sm font-bold text-green-600">{state.weights.wMSI}%</span>
-                  </div>
-                  <input type="range" min="0" max="100" value={state.weights.wMSI} onChange={(e) => dispatch({ type: 'SET_WEIGHTS', payload: { wMSI: parseInt(e.target.value) } })} className="w-full h-2 bg-gradient-to-r from-green-300 to-green-600 rounded-full appearance-none cursor-pointer" />
-                </div>
+                ))}
               </div>
             </div>
 
             <div className="glass rounded-16px p-6 card-hover flex flex-col justify-between">
-              <div>
-                <h3 className="font-bold text-gray-900 mb-4">Actions</h3>
-                <div className="space-y-3">
-                  <button onClick={exportCSV} className="btn-primary w-full text-white font-medium py-3 rounded-10px transition flex items-center justify-center gap-2">
-                    📥 Export to CSV
-                  </button>
-                  <button onClick={resetFilters} className="w-full border-2 border-gray-300 text-gray-700 font-medium py-2.5 rounded-10px hover:bg-gray-50 transition">
-                    Reset Filters
-                  </button>
-                </div>
+              <h3 className="font-bold text-gray-900 mb-4">📋 Actions</h3>
+              <div className="space-y-2">
+                <button onClick={() => setShowFormula(true)} className="btn-primary w-full text-white font-medium py-2 rounded-lg transition text-sm">
+                  📐 View Formula
+                </button>
+                <button onClick={exportCSV} className="w-full bg-green-600 text-white font-medium py-2 rounded-lg hover:bg-green-700 transition text-sm">
+                  📊 Export CSV
+                </button>
               </div>
             </div>
           </div>
 
-          <div className="glass rounded-16px p-8 mb-8">
-            <h3 className="font-bold text-lg text-gray-900 mb-6">Top 10 Materials Ranking</h3>
-            <canvas ref={chartRef} style={{ maxHeight: '400px' }}></canvas>
-          </div>
+          {/* Chart */}
+          {enriched.length > 0 && (
+            <div className="glass rounded-16px p-8 mb-8">
+              <h3 className="font-bold text-lg text-gray-900 mb-6">📊 Top 3 Recommendations</h3>
+              <div style={{ height: '300px' }}>
+                <canvas ref={chartRef}></canvas>
+              </div>
+            </div>
+          )}
 
+          {/* Results */}
           <div className="mb-8">
             <div className="flex justify-between items-center mb-6">
-              <h3 className="font-bold text-2xl text-white">Recommended Materials</h3>
-              <button onClick={() => setShowAdvanced(!showAdvanced)} className="glass text-gray-700 px-4 py-2 rounded-10px hover:bg-white transition">
-                {showAdvanced ? '▼' : '▶️'} {showAdvanced ? 'Hide' : 'Show'} Advanced
-              </button>
+              <h3 className="font-bold text-2xl text-white">Results ({enriched.length} matches)</h3>
+              {enriched.length > 9 && (
+                <button onClick={() => setShowAdvanced(!showAdvanced)} className="glass text-gray-700 px-4 py-2 rounded-lg hover:bg-white transition text-sm font-semibold">
+                  {showAdvanced ? '▼' : '▶️'} {showAdvanced ? 'Less' : 'All'}
+                </button>
+              )}
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {enriched.slice(0, showAdvanced ? enriched.length : 9).map((m, i) => (
-                <MaterialCard key={m.id} m={m} i={i} onSelect={setSelectedMaterial} />
-              ))}
+              {enriched.length > 0 ? (
+                enriched.slice(0, showAdvanced ? enriched.length : 9).map((m) => (
+                  <MaterialCard key={m.id} m={m} onSelect={setSelectedMaterial} />
+                ))
+              ) : (
+                <div className="col-span-full glass rounded-16px p-12 text-center">
+                  <p className="text-gray-500 text-lg">⚠️ No materials match</p>
+                  <p className="text-gray-400 text-sm mt-2">Adjust constraints or select different application</p>
+                </div>
+              )}
             </div>
-            {enriched.length === 0 && (
-              <div className="glass rounded-16px p-12 text-center">
-                <p className="text-gray-500 text-lg">No materials match your criteria. Try adjusting constraints.</p>
-              </div>
-            )}
           </div>
         </div>
 
-        {selectedMaterial && <DetailModal material={selectedMaterial} onClose={() => setSelectedMaterial(null)} />}
-        {toast && <div className="toast">{toast}</div>}
+        {showFormula && <FormulaModal onClose={() => setShowFormula(false)} />}
+        {selectedMaterial && <DetailModal material={selectedMaterial} weights={state.weights} onClose={() => setSelectedMaterial(null)} />}
+        {toast && <Toast message={toast.message} type={toast.type} />}
       </div>
     );
   }
