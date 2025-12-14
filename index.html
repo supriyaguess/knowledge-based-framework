@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Material Selector - Advanced Knowledge System</title>
+  <script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); min-height: 100vh; }
+    
+    .glass { backdrop-filter: blur(10px); background: rgba(255, 255, 255, 0.95); border: 1px solid rgba(255, 255, 255, 0.2); }
+    .gradient-text { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .btn-primary { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); transition: all 0.3s; }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 10px 20px rgba(102, 126, 234, 0.4); }
+    .card-hover { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+    .card-hover:hover { transform: translateY(-8px); box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15); }
+    
+    .toast { position: fixed; right: 2rem; bottom: 2rem; background: linear-gradient(135deg, #10b981 0%, #059669 100%); color: white; padding: 1rem 1.5rem; border-radius: 12px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2); z-index: 100; animation: slideIn 0.3s ease-out; }
+    @keyframes slideIn { from { transform: translateX(400px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+    
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.6); display: flex; align-items: center; justify-content: center; z-index: 50; backdrop-filter: blur(4px); }
+    .modal-content { background: white; border-radius: 20px; box-shadow: 0 25px 50px rgba(0, 0, 0, 0.3); animation: modalSlideUp 0.3s ease-out; }
+    @keyframes modalSlideUp { from { transform: translateY(50px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+    
+    .navbar { background: linear-gradient(135deg, rgba(102, 126, 234, 0.95) 0%, rgba(118, 75, 162, 0.95) 100%); backdrop-filter: blur(10px); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1); }
+    .chip { background: linear-gradient(135deg, #e0e7ff 0%, #f3e8ff 100%); color: #5b21b6; padding: 0.35rem 0.85rem; border-radius: 50px; font-weight: 600; font-size: 0.8rem; }
+    .score-bar { background: #e5e7eb; height: 10px; border-radius: 50px; overflow: hidden; position: relative; }
+    .score-fill { background: linear-gradient(90deg, #ef4444, #f59e0b, #10b981); height: 100%; border-radius: 50px; }
+    
+    .input-field { background: #f3f4f6; border: 2px solid transparent; border-radius: 10px; padding: 0.75rem; transition: all 0.3s; font-size: 0.95rem; }
+    .input-field:focus { outline: none; background: white; border-color: #667eea; box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1); }
+    
+    .stat-card { background: linear-gradient(135deg, #667eea15 0%, #764ba215 100%); border-left: 4px solid #667eea; }
+    .stat-card:nth-child(2) { border-left-color: #f59e0b; }
+    .stat-card:nth-child(3) { border-left-color: #10b981; }
+    
+    .skeleton { background: linear-gradient(90deg, #e5e7eb 25%, #f3f4f6 50%, #e5e7eb 75%); background-size: 200% 100%; animation: loading 1.5s infinite; }
+    @keyframes loading { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+  const { useState, useEffect, useReducer, useMemo, useRef } = React;
+
+  const normalizePI = (pi, maxPI=1500) => Math.max(0, Math.min(100, (pi / maxPI) * 100));
+  const normalizeCost = (cost) => Math.max(0, Math.min(100, (10 - cost) / 9 * 100));
+  const normalizeMSI = (mach, rec) => {
+    const m = Math.max(0, Math.min(100, ((mach - 1) / 9) * 100));
+    const r = Math.max(0, Math.min(100, rec));
+    return Math.round((m + r) / 2);
+  };
+
+  function computeFinalScore(mat, weights) {
+    const pi = (mat.density && mat.density > 0) ? (mat.strength / mat.density) : 0;
+    const PI_N = normalizePI(pi);
+    const COST_N = normalizeCost(mat.cost);
+    const MSI_N = normalizeMSI(mat.machinability, mat.recyclability);
+    const wPI = weights.wPI, wCost = weights.wCost, wMSI = weights.wMSI;
+    const denom = (wPI + wCost + wMSI) || 1;
+    const score = (wPI * PI_N + wCost * COST_N + wMSI * MSI_N) / denom;
+    return { performanceIndex: +(pi.toFixed(1)), finalScore: Math.round(score), PI_N, COST_N, MSI_N };
+  }
+
+  function generateBaseKB(size = 80) {
+    const base = [
+      { id: '1', name: 'AISI 4140 Steel', type: 'Metal', strength: 850, density: 7.85, cost: 6, corrosion: 'poor', max_temp: 500, machinability: 5, recyclability: 30, description: 'Alloy steel for shafts & axles' },
+      { id: '2', name: '6061 Aluminum', type: 'Metal', strength: 310, density: 2.7, cost: 4, corrosion: 'good', max_temp: 200, machinability: 7, recyclability: 60, description: 'Lightweight & corrosion resistant' },
+      { id: '3', name: 'Polypropylene (PP)', type: 'Polymer', strength: 40, density: 0.9, cost: 1, corrosion: 'excellent', max_temp: 100, machinability: 9, recyclability: 70, description: 'Low-cost, chemical resistant' },
+      { id: '4', name: 'Carbon Fiber', type: 'Composite', strength: 1200, density: 1.5, cost: 10, corrosion: 'excellent', max_temp: 350, machinability: 3, recyclability: 10, description: 'High strength-to-weight ratio' },
+      { id: '5', name: 'Titanium Alloy', type: 'Metal', strength: 900, density: 4.5, cost: 9, corrosion: 'excellent', max_temp: 550, machinability: 4, recyclability: 50, description: 'Aerospace-grade performance' },
+      { id: '6', name: 'HDPE', type: 'Polymer', strength: 25, density: 0.95, cost: 1, corrosion: 'excellent', max_temp: 80, machinability: 8, recyclability: 80, description: 'Flexible outdoor piping' },
+      { id: '7', name: 'Stainless Steel 316', type: 'Metal', strength: 580, density: 8.0, cost: 7, corrosion: 'excellent', max_temp: 600, machinability: 6, recyclability: 40, description: 'Marine & chemical resistant' }
+    ];
+    
+    let id = 8;
+    const types = ['Metal', 'Polymer', 'Composite', 'Ceramic'];
+    const corrosionOpts = ['poor', 'fair', 'good', 'excellent'];
+    
+    while (base.length < size) {
+      const t = types[Math.floor(Math.random() * types.length)];
+      base.push({
+        id: String(id),
+        name: `Material ${id}`,
+        type: t,
+        strength: Math.random() * 1000,
+        density: Math.random() * 10,
+        cost: Math.random() * 10,
+        corrosion: corrosionOpts[Math.floor(Math.random() * corrosionOpts.length)],
+        max_temp: Math.random() * 600,
+        machinability: Math.floor(Math.random() * 10),
+        recyclability: Math.floor(Math.random() * 100),
+        description: `${t} material with mixed properties`
+      });
+      id++;
+    }
+    return base;
+  }
+
+  const initialState = {
+    materials: [],
+    isReady: false,
+    loading: false,
+    error: null,
+    constraints: { minStrength: 300, maxCost: 6, environment: 'mild', maxTemp: null, types: [] },
+    weights: { wPI: 50, wCost: 30, wMSI: 20 }
+  };
+
+  function reducer(state, action) {
+    switch (action.type) {
+      case 'SET_MATERIALS': return { ...state, materials: action.payload, isReady: true };
+      case 'SET_CONSTRAINTS': return { ...state, constraints: { ...state.constraints, ...action.payload } };
+      case 'SET_WEIGHTS': return { ...state, weights: { ...state.weights, ...action.payload } };
+      case 'SET_ERROR': return { ...state, error: action.payload };
+      default: return state;
+    }
+  }
+
+  function MaterialCard({ m, i, onSelect }) {
+    const grade = m.finalScore >= 85 ? 'Optimal' : m.finalScore >= 70 ? 'Highly Suitable' : m.finalScore >= 50 ? 'Suitable' : m.finalScore >= 30 ? 'Marginal' : 'Unsuitable';
+    const gradeColor = m.finalScore >= 85 ? 'text-green-600' : m.finalScore >= 70 ? 'text-blue-600' : m.finalScore >= 50 ? 'text-amber-600' : 'text-red-600';
+    const gradeIcon = m.finalScore >= 85 ? '★' : m.finalScore >= 70 ? '◆' : m.finalScore >= 50 ? '●' : '○';
+
+    return (
+      <div onClick={() => onSelect(m)} className={`glass rounded-16px p-5 card-hover cursor-pointer border-l-4 ${i === 0 ? 'border-l-blue-500' : 'border-l-gray-300'}`}>
+        <div className="flex justify-between items-start mb-3">
+          <div className="flex-1">
+            <h3 className="font-bold text-lg text-gray-900">{m.name}</h3>
+            <p className="text-xs text-gray-500 mt-1">{m.type}</p>
+          </div>
+          <span className={`text-2xl ${gradeColor}`}>{gradeIcon}</span>
+        </div>
+        
+        <p className="text-sm text-gray-600 mb-4 line-clamp-2">{m.description}</p>
+        
+        <div className="space-y-3">
+          <div className="flex items-center justify-between">
+            <span className={`chip ${gradeColor}`}>{grade}</span>
+            <div className="text-right">
+              <p className="text-2xl font-bold text-gray-900">{m.finalScore}</p>
+              <p className="text-xs text-gray-500">/100</p>
+            </div>
+          </div>
+          <div className="score-bar">
+            <div className="score-fill" style={{ width: m.finalScore + '%' }}></div>
+          </div>
+          <div className="grid grid-cols-3 gap-2 text-center text-xs pt-2 border-t border-gray-200">
+            <div><span className="font-bold text-gray-900">{m.strength.toFixed(0)}</span><p className="text-gray-500">MPa</p></div>
+            <div><span className="font-bold text-gray-900">${m.cost.toFixed(1)}</span><p className="text-gray-500">Cost</p></div>
+            <div><span className="font-bold text-gray-900">{m.machinability}</span><p className="text-gray-500">/10</p></div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  function DetailModal({ material, onClose }) {
+    if (!material) return null;
+
+    return (
+      <div className="modal-backdrop" onClick={onClose}>
+        <div className="modal-content p-8 max-w-3xl w-full mx-4 max-h-[90vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
+          <div className="flex justify-between items-center mb-6 pb-4 border-b-2 border-gray-100">
+            <div>
+              <h2 className="text-3xl font-bold text-gray-900">{material.name}</h2>
+              <p className="text-sm text-gray-500 mt-1">{material.type} • {material.description}</p>
+            </div>
+            <button onClick={onClose} className="text-3xl text-gray-400 hover:text-gray-600 transition">&times;</button>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+            <div className="stat-card p-4 rounded-12px">
+              <p className="text-sm text-gray-600 mb-1">Performance Index</p>
+              <p className="text-3xl font-bold text-gray-900">{material.performanceIndex}</p>
+              <p className="text-xs text-gray-500 mt-1">Strength-to-weight ratio</p>
+            </div>
+            <div className="stat-card p-4 rounded-12px">
+              <p className="text-sm text-gray-600 mb-1">Final Score</p>
+              <p className="text-3xl font-bold text-gray-900">{material.finalScore}<span className="text-lg text-gray-500">/100</span></p>
+              <div className="score-bar mt-2"><div className="score-fill" style={{ width: material.finalScore + '%' }}></div></div>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+            {[
+              { label: 'Strength', value: material.strength.toFixed(1), unit: 'MPa' },
+              { label: 'Density', value: material.density.toFixed(2), unit: 'g/cm³' },
+              { label: 'Cost', value: '$' + material.cost.toFixed(1), unit: '' },
+              { label: 'Machinability', value: material.machinability, unit: '/10' },
+              { label: 'Recyclability', value: material.recyclability, unit: '%' },
+              { label: 'Max Temp', value: material.max_temp.toFixed(0), unit: '°C' }
+            ].map((item, idx) => (
+              <div key={idx} className="bg-gray-50 p-4 rounded-12px">
+                <p className="text-xs text-gray-500 mb-2">{item.label}</p>
+                <p className="text-xl font-bold text-gray-900">{item.value}<span className="text-sm text-gray-500"> {item.unit}</span></p>
+              </div>
+            ))}
+          </div>
+
+          <div className="mt-6 p-4 bg-blue-50 rounded-12px border border-blue-200">
+            <p className="text-sm text-gray-700"><strong>Corrosion Resistance:</strong> <span className="capitalize">{material.corrosion}</span></p>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  function App() {
+    const [state, dispatch] = useReducer(reducer, initialState);
+    const [toast, setToast] = useState(null);
+    const [selectedMaterial, setSelectedMaterial] = useState(null);
+    const [showAdvanced, setShowAdvanced] = useState(false);
+    const chartRef = useRef(null);
+    const chartInstance = useRef(null);
+
+    useEffect(() => {
+      const kb = generateBaseKB(80);
+      const scored = kb.map(m => ({ ...m, ...computeFinalScore(m, initialState.weights) }));
+      dispatch({ type: 'SET_MATERIALS', payload: scored });
+    }, []);
+
+    const enriched = useMemo(() => {
+      const mats = state.materials || [];
+      const filtered = mats.filter(m => m.strength >= state.constraints.minStrength && m.cost <= state.constraints.maxCost);
+      return filtered.map(m => ({ ...m, ...computeFinalScore(m, state.weights) })).sort((a, b) => b.finalScore - a.finalScore);
+    }, [state.materials, state.constraints, state.weights]);
+
+    useEffect(() => {
+      if (chartRef.current && enriched.length > 0) {
+        const ctx = chartRef.current.getContext('2d');
+        if (chartInstance.current) chartInstance.current.destroy();
+        
+        chartInstance.current = new Chart(ctx, {
+          type: 'bar',
+          data: {
+            labels: enriched.slice(0, 10).map(m => m.name.substring(0, 15)),
+            datasets: [{
+              label: 'Score',
+              data: enriched.slice(0, 10).map(m => m.finalScore),
+              backgroundColor: enriched.slice(0, 10).map(m => m.finalScore >= 85 ? '#10b981' : m.finalScore >= 70 ? '#3b82f6' : m.finalScore >= 50 ? '#f59e0b' : '#ef4444'),
+              borderRadius: 8,
+              borderSkipped: false
+            }]
+          },
+          options: {
+            indexAxis: 'y',
+            responsive: true,
+            maintainAspectRatio: true,
+            plugins: { legend: { display: false } },
+            scales: { x: { beginAtZero: true, max: 100, ticks: { color: '#6b7280' }, grid: { color: '#f3f4f6' } }, y: { ticks: { color: '#6b7280' }, grid: { display: false } } }
+          }
+        });
+      }
+    }, [enriched]);
+
+    function exportCSV() {
+      const header = ['Rank', 'Name', 'Type', 'Strength', 'Density', 'Cost', 'Score'];
+      const rows = [header];
+      enriched.slice(0, 20).forEach((m, idx) => rows.push([idx + 1, m.name, m.type, m.strength.toFixed(1), m.density.toFixed(2), m.cost.toFixed(1), m.finalScore]));
+      const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'material_ranking_' + new Date().toISOString().slice(0, 10) + '.csv';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setToast('✓ CSV exported successfully');
+      setTimeout(() => setToast(null), 3000);
+    }
+
+    function resetFilters() {
+      dispatch({ type: 'SET_CONSTRAINTS', payload: { minStrength: 300, maxCost: 6 } });
+      dispatch({ type: 'SET_WEIGHTS', payload: { wPI: 50, wCost: 30, wMSI: 20 } });
+      setToast('✓ Filters reset');
+      setTimeout(() => setToast(null), 2000);
+    }
+
+    return (
+      <div className="min-h-screen">
+        <div className="navbar sticky top-0 z-40">
+          <div className="max-w-7xl mx-auto px-6 py-5">
+            <div className="flex justify-between items-center">
+              <div>
+                <h1 className="text-3xl font-bold text-white">Material Selector</h1>
+                <p className="text-blue-100 text-sm mt-1">Advanced Knowledge-Based System</p>
+              </div>
+              <div className="text-right text-white">
+                <p className="text-3xl font-bold">{enriched.length}</p>
+                <p className="text-blue-100 text-sm">Matches Found</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="max-w-7xl mx-auto px-6 py-8">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+            <div className="glass rounded-16px p-6 card-hover">
+              <div className="flex items-center justify-between mb-4">
+                <h3 className="font-bold text-gray-900">Constraints</h3>
+                <span className="text-2xl">⚙️</span>
+              </div>
+              <div className="space-y-4">
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">Min Strength (MPa)</label>
+                  <input type="number" value={state.constraints.minStrength} onChange={(e) => dispatch({ type: 'SET_CONSTRAINTS', payload: { minStrength: parseInt(e.target.value) } })} className="input-field w-full" />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">Max Cost ($)</label>
+                  <input type="number" step="0.5" value={state.constraints.maxCost} onChange={(e) => dispatch({ type: 'SET_CONSTRAINTS', payload: { maxCost: parseFloat(e.target.value) } })} className="input-field w-full" />
+                </div>
+              </div>
+            </div>
+
+            <div className="glass rounded-16px p-6 card-hover">
+              <div className="flex items-center justify-between mb-4">
+                <h3 className="font-bold text-gray-900">Scoring Weights</h3>
+                <span className="text-2xl">📊</span>
+              </div>
+              <div className="space-y-3">
+                <div>
+                  <div className="flex justify-between mb-2">
+                    <label className="text-sm font-medium text-gray-700">Performance</label>
+                    <span className="text-sm font-bold text-blue-600">{state.weights.wPI}%</span>
+                  </div>
+                  <input type="range" min="0" max="100" value={state.weights.wPI} onChange={(e) => dispatch({ type: 'SET_WEIGHTS', payload: { wPI: parseInt(e.target.value) } })} className="w-full h-2 bg-gradient-to-r from-blue-300 to-blue-600 rounded-full appearance-none cursor-pointer" style={{ accentColor: '#667eea' }} />
+                </div>
+                <div>
+                  <div className="flex justify-between mb-2">
+                    <label className="text-sm font-medium text-gray-700">Cost</label>
+                    <span className="text-sm font-bold text-amber-600">{state.weights.wCost}%</span>
+                  </div>
+                  <input type="range" min="0" max="100" value={state.weights.wCost} onChange={(e) => dispatch({ type: 'SET_WEIGHTS', payload: { wCost: parseInt(e.target.value) } })} className="w-full h-2 bg-gradient-to-r from-amber-300 to-amber-600 rounded-full appearance-none cursor-pointer" />
+                </div>
+                <div>
+                  <div className="flex justify-between mb-2">
+                    <label className="text-sm font-medium text-gray-700">Sustainability</label>
+                    <span className="text-sm font-bold text-green-600">{state.weights.wMSI}%</span>
+                  </div>
+                  <input type="range" min="0" max="100" value={state.weights.wMSI} onChange={(e) => dispatch({ type: 'SET_WEIGHTS', payload: { wMSI: parseInt(e.target.value) } })} className="w-full h-2 bg-gradient-to-r from-green-300 to-green-600 rounded-full appearance-none cursor-pointer" />
+                </div>
+              </div>
+            </div>
+
+            <div className="glass rounded-16px p-6 card-hover flex flex-col justify-between">
+              <div>
+                <h3 className="font-bold text-gray-900 mb-4">Actions</h3>
+                <div className="space-y-3">
+                  <button onClick={exportCSV} className="btn-primary w-full text-white font-medium py-3 rounded-10px transition flex items-center justify-center gap-2">
+                    📥 Export to CSV
+                  </button>
+                  <button onClick={resetFilters} className="w-full border-2 border-gray-300 text-gray-700 font-medium py-2.5 rounded-10px hover:bg-gray-50 transition">
+                    Reset Filters
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="glass rounded-16px p-8 mb-8">
+            <h3 className="font-bold text-lg text-gray-900 mb-6">Top 10 Materials Ranking</h3>
+            <canvas ref={chartRef} style={{ maxHeight: '400px' }}></canvas>
+          </div>
+
+          <div className="mb-8">
+            <div className="flex justify-between items-center mb-6">
+              <h3 className="font-bold text-2xl text-white">Recommended Materials</h3>
+              <button onClick={() => setShowAdvanced(!showAdvanced)} className="glass text-gray-700 px-4 py-2 rounded-10px hover:bg-white transition">
+                {showAdvanced ? '▼' : '▶️'} {showAdvanced ? 'Hide' : 'Show'} Advanced
+              </button>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {enriched.slice(0, showAdvanced ? enriched.length : 9).map((m, i) => (
+                <MaterialCard key={m.id} m={m} i={i} onSelect={setSelectedMaterial} />
+              ))}
+            </div>
+            {enriched.length === 0 && (
+              <div className="glass rounded-16px p-12 text-center">
+                <p className="text-gray-500 text-lg">No materials match your criteria. Try adjusting constraints.</p>
+              </div>
+            )}
+          </div>
+        </div>
+
+        {selectedMaterial && <DetailModal material={selectedMaterial} onClose={() => setSelectedMaterial(null)} />}
+        {toast && <div className="toast">{toast}</div>}
+      </div>
+    );
+  }
+
+  ReactDOM.createRoot(document.getElementById('root')).render(React.createElement(App));
+  </script>
+</body>
+</html>
